@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: desayoell-api
+    env: python
+    rootDir: backend
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://desayoell-web.onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://desayoell-web.onrender.com"
+      - key: BUSINESS_NAME
+        value: "Desayoell"
+      - key: BUSINESS_EMAIL
+        value: "malobajoel011@gmail.com"
+      - key: BUSINESS_PHONE
+        value: "+254 742705858"
+      - key: BUSINESS_WHATSAPP
+        value: "254742705858"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: desayoell-db
+          property: connectionString
+
+  - type: web
+    name: desayoell-web
+    env: static
+    rootDir: frontend
+    buildCommand: "npm install && npm run build"
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: "https://desayoell-api.onrender.com/api"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: desayoell-db
+    plan: free
